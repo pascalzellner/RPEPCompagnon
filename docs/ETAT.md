@@ -88,15 +88,19 @@ désormais : aucune référence d'exigence dans les textes visibles, elles
 déambulation avec le H10 porté — conditions proches du terrain, le BLE
 travaillera réellement : pertes et reconnexions naturelles).
 
-Déroulement proposé (à ajuster avec le promoteur le jour J) :
-- **Matin (1 h 30)** : R1 appairage par n° de série → R2 coexistence R-R +
-  ECG pendant 60 min (point décisif plugin `polar` vs wrapper) → R4
-  déconnexions (naturelles en déambulation) → R5 écran éteint.
+Déroulement convenu avec le promoteur (28/12/2026) :
+- **Matin (1 h 30, téléphone CONNECTÉ au PC)** : R1 appairage par n° de
+  série → R2 coexistence R-R + ECG pendant 60 min (point décisif plugin
+  `polar` vs wrapper) → R4 déconnexions → R5 écran éteint. Vérifications
+  faites avec le téléphone branché, l'agent guide pas à pas.
 - **Journée (6 h)** : R3 acquisition R-R continu en déambulation, coupure
-  provoquée en milieu de journée (arrêt forcé + redémarrage) puis reprise ;
-  le PC peut être éteint pendant ce bloc, échanges par messages.
-- **Fin de journée** : récupération des fichiers (adb pull), mesures,
-  consignation dans `docs/recette-M0.md`, décision go/no-go pour M1.
+  provoquée en milieu de journée (arrêt forcé + redémarrage) puis reprise.
+  **Guidage à distance via l'app Vibe sur le téléphone** (messages aux
+  étapes clés : début, coupure de midi, fin) ; PC éteint possible pendant
+  ce bloc, l'acquisition tourne en autonomie sur le téléphone.
+- **Fin de journée** : téléphone reconnecté au PC, récupération des
+  fichiers (adb pull), mesures, consignation dans `docs/recette-M0.md`,
+  décision go/no-go pour M1.
 
 Préparation côté promoteur avant lundi : H10 **chargé**, téléphone chargé +
 **powerbank** (budget batterie, R3), dernière version de l'APK installée,
@@ -125,9 +129,10 @@ câble USB, noter le **n° de série du H10** (utile pour R1).
 
 ## Prochaine action
 
-1. **Jours à venir** : en attente de la décision du promoteur sur
-   l'avancement du **M1 avant lundi** (question posée le 28/12) et sur les
-   modalités d'échange pendant la journée du 4 janvier.
+1. **Décisions du promoteur (28/12/2026)** : **M1 en attente** jusqu'à la
+   recette du 4 janvier (ne pas avancer sur le M1 d'ici là) ; lundi =
+   1 h 30 téléphone connecté au PC, puis guidage par messages via
+   **l'app Vibe sur le téléphone** pendant la déambulation.
 2. **La veille (3 janvier)** : rappeler la préparation (H10 chargé,
    powerbank, n° de série noté, dernier APK installé, câble USB).
 3. **Lundi 4 janvier** : exécuter R1 à R5 selon le déroulé de la section
