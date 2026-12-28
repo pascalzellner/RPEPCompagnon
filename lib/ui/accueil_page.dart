@@ -102,10 +102,13 @@ class AccueilPage extends ConsumerWidget {
                       Text('À propos',
                           style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: IfremmontTokens.space2),
-                      Text('Version : ${package.version}+${package.buildNumber}'
-                          '  (app_version, T-20)'),
-                      Text('Appareil : ${android.model} · $androidIdTronque'
-                          '  (smartphone_id, T-15)'),
+                      // T-20 : versionName affichée (app_version dans les
+                      // métadonnées). Les références T-xx restent dans les
+                      // commentaires de code, PAS dans l'UI terrain.
+                      Text('Version : ${package.version}+${package.buildNumber}'),
+                      // T-15 : modèle + ANDROID_ID tronqué, à recopier dans
+                      // smartphone_id du 00_metadata.csv.
+                      Text('Appareil : ${android.model} · $androidIdTronque'),
                       Text('Android : ${android.version.release}'
                           ' (API ${android.version.sdkInt})'),
                     ],

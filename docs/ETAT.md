@@ -48,6 +48,15 @@ action ». Le mettre à jour à chaque étape significative.
   FC lissée T-29, bouton REPOS ECG T-26).
 - **Tests : 43/43 au vert** (`flutter test`), `flutter analyze` sans erreur
   (28/12/2026).
+- **Lancement validé sur appareil réel** (28/12/2026, 20:10, Xiaomi Android 16) :
+  installation manuelle OK, processus actif (`pidof`), aucun crash au logcat,
+  capture d'écran inspectée : logo IFREMMONT sur cartouche blanc arrondi,
+  thème clair, boutons orange `summit` + texte `on-summit`, polices **Barlow
+  confirmées** (FontManifest.json de l'APK + rendu à pleine résolution).
+- **Correctif UI post-revue sur capture** : références `[T-xx]` retirées de
+  l'écran À propos (elles restent dans les commentaires de code, pas dans
+  l'UI terrain). APK reconstruit (19,7 s en incrémental) et repoussé sur le
+  téléphone ; tests toujours 43/43.
 
 ## Décisions et écarts documentés (à valider en revue d'architecture)
 
@@ -93,9 +102,10 @@ action ». Le mettre à jour à chaque étape significative.
 
 ## Prochaine action
 
-1. **Action promoteur** : installer l'APK déjà copié sur le téléphone
-   (`/sdcard/Download/REPEPCompagnon-debug.apk`) via le gestionnaire de
-   fichiers, puis me confirmer — je vérifierai le lancement par `adb`.
+1. **Action promoteur** : réinstaller l'APK mis à jour (mêmes étapes
+   manuelles : Fichiers → Téléchargements → REPEPCompagnon-debug.apk), puis
+   poursuivre les tests de navigation (écran État H10, écran Enregistrement)
+   et me faire part de vos observations UI.
 2. Vérification du lancement (UI, thème IFREMMONT, logo, écrans).
 3. Avec le promoteur : planifier le créneau de recette M0 (R1 appairage,
    R2 coexistence 60 min, R3 test 6 h avec coupure, R4 déconnexions,
