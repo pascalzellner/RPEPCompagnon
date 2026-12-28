@@ -36,4 +36,10 @@ Les contributions externes sont soumises à **accord écrit préalable d'IFREMMO
 
 ## Statut
 
-Développement planifié par jalons (M0 à M3) selon un plan de travail validé le 28/12/2026. Dépôt initialisé avec la licence et ce README ; le code source suivra.
+Développement planifié par jalons (M0 à M3) selon un plan de travail validé le 28/12/2026.
+
+- **Phase 0 et M0 (code)** : disponibles — squelette Flutter/Android, charte graphique IFREMMONT, acquisition H10 crash-safe (R-R continu, ECG fenêtré), persistance et reprise après coupure. `flutter analyze` sans erreur, **43 tests unitaires et d'intégration au vert** (28/12/2026).
+- **Recette matériel M0** : à exécuter avec la ceinture Polar H10 (protocole dans `docs/recette-M0.md`) ; le jalon M0 n'est pas déclaré validé tant qu'elle n'est pas consignée.
+- **Prochain jalon** : M1 (machine à états de guidage, chronologie observateur, exports et marqueurs, import de la randomisation, alerte SVA).
+
+Guides : `docs/ETAT.md` (avancement et reprise de session), `docs/relecture.md` (ordre de lecture et points de vigilance), `docs/recette-M0.md` (recette matériel).

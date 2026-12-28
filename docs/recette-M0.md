@@ -1,0 +1,77 @@
+# Protocole de recette M0 (T-80) — à exécuter avec le promoteur
+
+**Prérequis materiels** : appareil Android de test, ceinture **Polar H10
+chargée et PORTÉE** par une personne (le contact électrodes est indispensable
+pour produire des R-R et de l'ECG), APK installé. Prévoir :
+- un créneau de ~1 h 30 pour R1/R2/R4/R5 ;
+- une journée (≥ 6 h) pour R3, le H10 porté pendant une journée normale.
+
+L'appareil n'a pas besoin d'être connecté au PC pendant les tests longs :
+l'acquisition tourne en autonomie sur le téléphone (service en avant-plan).
+Les fichiers sont récupérés ensuite (USB/MTP ou `adb pull`).
+
+## R0. Vérifications statiques (sans matériel)
+
+- [ ] `flutter analyze` sans erreur ; `flutter test` : 43/43.
+- [ ] Build **RELEASE** puis inspection du manifest fusionné
+      (`build/app/intermediates/merged_manifests/release/.../AndroidManifest.xml`) :
+      **aucune ligne `android.permission.INTERNET`** (critère T-06).
+- [ ] `minSdk 26` / `targetSdk 34` confirmés dans le manifest fusionné (T-02).
+- [ ] L'APK release n'embarque aucune ressource réseau (T-07 : sons, polices,
+      images dans les assets — vérifié par construction en M0).
+
+## R1. Appairage par numéro de série (T-22)
+
+- [ ] Configurer la journée avec le **vrai n° de série** du H10 ; lancer le
+      scan : le H10 doit être détecté (« Polar H10 … ») et connectable.
+- [ ] Secours manuel : saisir un **mauvais** n° → message d'erreur explicite ;
+      saisir le bon → connexion.
+- [ ] L'événement de connexion est horodaté dans le journal (écran État H10).
+
+## R2. Coexistence R-R continu + ECG fenêtré, 60 min (T-27) — point décisif
+
+- [ ] Démarrer l'acquisition R-R, puis enchaîner plusieurs fenêtres REPOS
+      (ECG) sur **60 min au total**.
+- [ ] **Critère** : **zéro perte de paquets R-R attribuable au stream ECG**.
+      Méthode : relever les trous dans les timestamps R-R du CSV pendant et
+      après les fenêtres ECG (un trou > ~2 × RR moyen = suspicion).
+- [ ] **Décision à consigner** : plugin `polar` validé, **ou** activation du
+      repli wrapper maison Kotlin (T-17) avec arbitrage documenté (priorité
+      absolue au R-R ; l'ECG est exploratoire et abandonnable).
+
+## R3. R-R continu ≥ 6 h avec coupure / relance (T-30/T-32)
+
+- [ ] Démarrer l'acquisition le matin, laisser tourner **≥ 6 h** (H10 porté
+      toute la journée).
+- [ ] Provoquer une coupure : arrêt forcé de l'app, puis redémarrage de
+      l'appareil (ou épuisement batterie en fin de test).
+- [ ] Au relancement : bandeau « Redémarrage détecté » → **Reprendre la
+      journée** → reprise dans les **mêmes fichiers**.
+- [ ] **Critères** :
+      - perte **≤ 5 s** de données autour de la coupure (comparer les
+        timestamps R-R avant/après dans le CSV) ;
+      - titre de fichier **non dupliqué**, ancienne données préservées ;
+      - `EVENEMENT_COUPURE` journalisé ;
+      - chrono **exact** après reprise (horloge murale, T-40).
+
+## R4. Journal des déconnexions (T-24)
+
+- [ ] Éloigner le H10 (ou retirer la ceinture) ~30 s, puis le rapprocher.
+- [ ] **Critère** : déconnexion **et** reconnexion journalisées avec
+      horodatage et durée ; reconnexion automatique (backoff ≤ 15 s,
+      tentatives illimitées).
+
+## R5. Écran éteint / Doze (T-28)
+
+- [ ] Éteindre l'écran pendant **30 min** d'acquisition.
+- [ ] **Critère** : les lignes R-R continuent d'arriver (compteur de lignes
+      et timestamps continus dans le CSV) ; la notification permanente reste
+      le point d'entrée de l'app.
+
+## Consignation
+
+Cocher les cases, **noter les mesures** (pertes constatées, durées, modèles
+d'appareils et versions d'Android), committer ce fichier. La recette M0 n'est
+validée que lorsque R1 à R5 sont mesurés et consignés. Toute anomalie :
+entrée dans le journal + correction accompagnée d'un **test unitaire qui
+reproduit le défaut** (non-régression, T-84).

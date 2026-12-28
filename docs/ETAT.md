@@ -1,0 +1,98 @@
+# État d'avancement — REPEP Compagnon
+
+Dernière mise à jour : **2026-12-28** (session de lancement M0).
+
+## Règle d'utilisation (continuité de session)
+
+Ce fichier est le **point de reprise** en cas d'interruption (tokens épuisés,
+extinction du PC, nouvelle session). Une nouvelle session lit ce fichier +
+`PLAN-DE-TRAVAIL.md` + le dépôt Git, et repart de la rubrique « Prochaine
+action ». Le mettre à jour à chaque étape significative.
+
+## Fait
+
+### Phase 0 (28/12/2026)
+
+- Dépôt Git local + GitHub public `pascalzellner/RPEPCompagnon` : licence
+  **PolyForm Noncommercial 1.0.0**, README (règles d'usage, versions
+  officielles), `.gitignore` anti-secrets (keystore jamais commité).
+- Squelette Flutter 3.38.7 / Dart 3.10.7, **Android uniquement**, package
+  `fr.ifremmont.repepcompagnon`, version `0.1.0+1` (convention T-20).
+- `minSdk 26`, `targetSdk 34` (T-02) ; portrait + `singleTask` (T-03) ;
+  manifest à permissions en liste fermée (T-21), **sans INTERNET** dans le
+  manifest principal (T-06).
+- Charte IFREMMONT intégrée : jetons clair/sombre (`lib/core/theme/`),
+  polices **Barlow / Barlow Condensed** en TTF + licences OFL
+  (`assets/fonts/`), logo (`assets/images/ifremmont-logo.png`).
+- Service en avant-plan `connectedDevice` Kotlin + `BootReceiver` +
+  MethodChannel (T-19/T-32).
+- Architecture Riverpod : providers injectables, notifier central (T-16).
+
+### M0 — code et tests (28/12/2026)
+
+- **Domaine pur** : Karvonen / seuil SVA 75 %, FC lissée 5 R-R (T-29),
+  artefacts QC (T-55), horodatage **Europe/Paris forcé** résolution ms
+  (T-04/T-62/T-63), formats et nommage du kit (T-61 à T-66), SHA-256 (T-65),
+  `SessionState` sérialisable (T-78).
+- **FluxCsvWriter crash-safe** : append-only, flush 5 s, tampon borné
+  10 000 lignes avec overflow journalisé (T-30/T-31), UTF-8 sans BOM / LF.
+- **H10Source** : `PolarH10Source` (scan flutter_blue_plus + flux plugin
+  `polar` 7.10.1, choix n°1 acté) + `SimulatedH10Source` déterministe (T-79).
+- **Persistance drift** (`SessionRow` + `JournalBleRow`) derrière des
+  contrats injectables (implémentations Memo pour les tests).
+- **Reprise après coupure** : réouverture en append dans les MÊMES fichiers,
+  `EVENEMENT_COUPURE` journalisé, propriété bit à bit testée (T-32/T-78).
+- **Crash handler** (T-33) : `log_crash_AAAA-MM-JJ.txt` sans donnée sujet.
+- **Écrans** : accueil / À propos (version + smartphone_id, T-15/T-20),
+  état H10 (T-23), enregistrement de test (chrono sur horloge murale T-40,
+  FC lissée T-29, bouton REPOS ECG T-26).
+- **Tests : 43/43 au vert** (`flutter test`), `flutter analyze` sans erreur
+  (28/12/2026).
+
+## Décisions et écarts documentés (à valider en revue d'architecture)
+
+- **Riverpod épinglé 2.6.1** (API `Notifier` stable, maîtrise équipe) ;
+  **drift épinglé 2.28.2** (drift 2.36+ exige Dart 3.11, indisponible avec
+  Flutter 3.38) ; build_runner ^2.7.2.
+- Dépendance **`timezone` ajoutée** (hors liste T-18) : indispensable pour
+  forcer Europe/Paris (T-04), `intl` seul ne convertit pas les fuseaux.
+- Permissions **BLUETOOTH / BLUETOOTH_ADMIN** (maxSdkVersion 30) ajoutées à
+  la liste T-21 : indispensables au scan BLE sur Android ≤ 11 (minSdk 26).
+- **INTERNET conservé dans les manifests debug/profile** (outillage Flutter :
+  hot reload, VM service) ; ils ne sont jamais inclus dans l'APK release.
+  T-06 est vérifié sur le build RELEASE à la recette (R0).
+- **Horodatage des flux** (choix d'implémentation) : dernier échantillon du
+  paquet ancré à l'instant de réception smartphone, précédents rekonstitués
+  par les deltas relatifs du capteur. Précision absolue à valider en recette
+  (comparaison R-R vs ECG sur une même fenêtre).
+- **POST_NOTIFICATIONS** : demande runtime à ajouter en M1 (Android 13+).
+- Dépendances **M1** restant à ajouter (choix figés T-18) : `vibration`,
+  `audioplayers`, `audio_session`, `file_picker` (SAF randomisation).
+
+## En cours / bloqué
+
+- Build APK debug : première compilation Gradle (longue), voir journal de
+  session. Installation sur l'appareil connecté ensuite.
+- **Recette MATÉRIEL M0 (T-80) : BLOQUÉE** en attendant un créneau avec le
+  H10 **porté** + l'appareil. H10 confirmé disponible par le promoteur ;
+  créneaux à convenir (l'appareil n'a pas besoin d'être connecté en
+  permanence — voir échange du 28/12). Protocole : `docs/recette-M0.md`.
+
+## Prochaine action
+
+1. Terminer le build APK + installation sur l'appareil + vérification du
+   lancement (UI, thème, logo).
+2. Commit + push GitHub (code + présente documentation).
+3. Avec le promoteur : planifier le créneau de recette M0 (R1 appairage,
+   R2 coexistence 60 min, R3 test 6 h avec coupure, R4 déconnexions,
+   R5 écran éteint).
+4. Puis **M1** : machine à états complète, chronologie observateur, exports
+   et marqueurs, import randomisation, alertes SVA.
+
+## Repères techniques
+
+- Tests : `flutter test` (43 tests) ; analyse : `flutter analyze`.
+- Génération drift : `dart run build_runner build --delete-conflicting-outputs`.
+- Build : `flutter build apk --debug` ; installation : `flutter install`.
+- Structure : `lib/{core/theme, domain, data, ble, services, application, ui}` ;
+  tests miroir dans `test/{domaine, data, integration}`.
