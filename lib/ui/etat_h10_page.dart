@@ -67,8 +67,9 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
                       style: texteGuidage.bodyMedium),
                   Text(
                     'Contact électrodes : '
-                    '${h10.contactBon(DateTime.now()) ? 'bon' : 'à vérifier'}'
-                    ' (dernier battement < 5 s, T-23)',
+                    '${h10.contactBon(DateTime.now()) ? 'bon' : 'à vérifier'}',
+                    // T-23 : le critère « dernier battement < 5 s » est dans
+                    // le code (EtatH10.contactBon), pas dans l'UI terrain.
                     style: texteGuidage.bodyMedium,
                   ),
                   Text(
@@ -111,7 +112,7 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
           TextField(
             controller: _controleurSerie,
             decoration: const InputDecoration(
-              labelText: 'N° de série H10 (secours manuel, T-22)',
+              labelText: 'N° de série H10 (secours manuel)',
               border: OutlineInputBorder(),
             ),
           ),
@@ -135,7 +136,7 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
           ],
 
           const SizedBox(height: IfremmontTokens.space6),
-          Text('Journal récent (evenements_h10, T-24)',
+          Text('Journal récent',
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: IfremmontTokens.space2),
           Card(

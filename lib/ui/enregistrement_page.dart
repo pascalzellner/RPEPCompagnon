@@ -140,7 +140,7 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
                       style: texteGuidage.displayMedium,
                     ),
                     Text(
-                      'FC lissée sur les 5 derniers R-R (T-29) ; '
+                      'FC lissée sur les 5 derniers R-R ; '
                       '« — » si moins de 5 battements.',
                       style: Theme.of(context).textTheme.bodySmall,
                       textAlign: TextAlign.center,

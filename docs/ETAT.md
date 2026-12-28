@@ -53,10 +53,14 @@ action ». Le mettre à jour à chaque étape significative.
   capture d'écran inspectée : logo IFREMMONT sur cartouche blanc arrondi,
   thème clair, boutons orange `summit` + texte `on-summit`, polices **Barlow
   confirmées** (FontManifest.json de l'APK + rendu à pleine résolution).
-- **Correctif UI post-revue sur capture** : références `[T-xx]` retirées de
-  l'écran À propos (elles restent dans les commentaires de code, pas dans
-  l'UI terrain). APK reconstruit (19,7 s en incrémental) et repoussé sur le
-  téléphone ; tests toujours 43/43.
+- **Retour promoteur (28/12/2026, 20:23)** : mise à jour installée, lancement
+  sans problème, **mode nuit opérationnel**, captures d'écran relues
+  (accueil, État H10, Enregistrement). Suite à cette revue : références
+  `[T-xx]` retirées de TOUS les écrans (État H10 et Enregistrement
+  comprenaient encore « T-23 », « T-22 », « T-24 », « T-29 ») — règle
+désormais : aucune référence d'exigence dans les textes visibles, elles
+  restent dans les commentaires de code. APK reconstruit et repoussé ;
+  analyze propre, 43/43 tests.
 
 ## Décisions et écarts documentés (à valider en revue d'architecture)
 
