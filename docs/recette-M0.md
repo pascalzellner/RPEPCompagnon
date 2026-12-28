@@ -14,15 +14,24 @@ L'appareil n'a pas besoin d'être connecté au PC pendant les tests longs :
 l'acquisition tourne en autonomie sur le téléphone (service en avant-plan).
 Les fichiers sont récupérés ensuite (USB/MTP ou `adb pull`).
 
-## R0. Vérifications statiques (sans matériel)
+## R0. Vérifications statiques (sans matériel) — **FAIT le 28/12/2026**
 
-- [ ] `flutter analyze` sans erreur ; `flutter test` : 43/43.
-- [ ] Build **RELEASE** puis inspection du manifest fusionné
-      (`build/app/intermediates/merged_manifests/release/.../AndroidManifest.xml`) :
-      **aucune ligne `android.permission.INTERNET`** (critère T-06).
-- [ ] `minSdk 26` / `targetSdk 34` confirmés dans le manifest fusionné (T-02).
-- [ ] L'APK release n'embarque aucune ressource réseau (T-07 : sons, polices,
-      images dans les assets — vérifié par construction en M0).
+- [x] `flutter analyze` sans erreur ; `flutter test` : 43/43.
+- [x] Build **RELEASE** effectué, puis inspection de l'APK avec `aapt`
+      (`aapt dump permissions app-release.apk`, outil faisant foi) :
+      **aucune permission `android.permission.INTERNET`** (critère T-06 ✅).
+      Méthode retenue pour les prochaines recettes : `aapt dump permissions`
+      sur l'APK, plutôt que la lecture des manifests intermédiaires.
+- [x] `aapt dump badging` : `sdkVersion 26` / `targetSdkVersion 34` (T-02 ✅),
+      `versionName 0.1.0`, `versionCode 1`.
+- [x] Permissions de l'APK release = liste du manifest principal, plus une
+      permission **auto-générée par le plugin Gradle Android** :
+      `fr.ifremmont.repepcompagnon.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+      (requise par Android 14 pour les receivers enregistrés à l'exécution ;
+      portée limitée à l'app, sans impact confidentialité). À mentionner à la
+      revue d'architecture comme écart documenté par rapport à T-21.
+- [x] Ressources embarquées (T-07) : polices Barlow et logo présents dans
+      l'APK (`assets/flutter_assets/…`), aucune ressource réseau.
 
 ## R1. Appairage par numéro de série (T-22)
 

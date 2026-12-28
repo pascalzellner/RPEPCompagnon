@@ -102,39 +102,41 @@ Préparation côté promoteur avant lundi : H10 **chargé**, téléphone chargé
 **powerbank** (budget batterie, R3), dernière version de l'APK installée,
 câble USB, noter le **n° de série du H10** (utile pour R1).
 
-## En cours / bloqué
+## État des chantiers (28/12/2026)
 
-- **Build APK debug : RÉUSSI** (28/12/2026, 505 s, première compilation Gradle) :
-  `build/app/outputs/flutter-apk/app-debug.apk`.
-- **Installation sur l'appareil : contournement en cours (installation
-  manuelle)**. Le `adb install` est refusé par HyperOS
-  (`INSTALL_FAILED_USER_RESTRICTED`) : restriction Xiaomi exigeant SIM +
-  compte Mi pour l'« installation via USB », y compris avec les options
-  développeur activées (constaté le 28/12 sur Xiaomi HyperOS V816,
-  Android 16). **Contournement appliqué** : APK poussé par `adb push` dans
-  `/sdcard/Download/REPEPCompagnon-debug.apk` (le push n'est pas soumis à
-  cette restriction) ; installation manuelle depuis le gestionnaire de
-  fichiers du téléphone (autoriser « sources inconnues » pour l'app Fichiers).
-  **Décision pour la procédure de déploiement (T-08, M3)** : retenir cette
-  méthode manuelle — elle évite tout compte constructeur sur les appareils
-  de dotation (conforme T-14) et ne nécessite pas de SIM. À documenter dans
-  la notice opérateur.
-- **Recette MATÉRIEL M0 (T-80) : BLOQUÉE** en attendant un créneau avec le
-  H10 **porté** + l'appareil. H10 confirmé disponible par le promoteur ;
-  créneaux à convenir (l'appareil n'a pas besoin d'être connecté en
-  permanence — voir échange du 28/12). Protocole : `docs/recette-M0.md`.
+- **R0 (vérifications statiques de la recette M0) : FAIT** — build release
+  OK ; `aapt dump permissions` sur l'APK release : **aucune permission
+  INTERNET** (T-06 ✅) ; `sdkVersion 26` / `targetSdkVersion 34` (T-02 ✅) ;
+  polices et logo embarqués (T-07 ✅). Détail dans `docs/recette-M0.md`.
+- **Build APK debug : RÉUSSI** ; **installation manuelle RÉUSSIE** et
+  **lancement validé** sur l'appareil (processus actif, aucun crash,
+  captures relues par le promoteur, mode nuit opérationnel). Méthode retenue
+  pour le déploiement (T-08, M3) : installation manuelle depuis les fichiers —
+  `adb install` est refusé par HyperOS (restriction SIM + compte Mi), ce qui
+  a l'avantage de respecter T-14 (aucun compte constructeur sur les appareils
+  de dotation). À documenter dans la notice opérateur.
+- **Permission auto-générée détectée au R0** :
+  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (plugin Gradle Android,
+  Android 14, portée limitée à l'app) — écart documenté à présenter à la
+  revue d'architecture (liste T-21).
+- **Recette MATÉRIEL M0 (T-80) : PLANNÉE le lundi 4 janvier 2027**
+  (voir section « Rendez-vous » ci-dessus) — R1 à R5 à exécuter avec le
+  H10 porté. Protocole : `docs/recette-M0.md`.
 
 ## Prochaine action
 
-1. **Action promoteur** : réinstaller l'APK mis à jour (mêmes étapes
-   manuelles : Fichiers → Téléchargements → REPEPCompagnon-debug.apk), puis
-   poursuivre les tests de navigation (écran État H10, écran Enregistrement)
-   et me faire part de vos observations UI.
-2. Vérification du lancement (UI, thème IFREMMONT, logo, écrans).
-3. Avec le promoteur : planifier le créneau de recette M0 (R1 appairage,
-   R2 coexistence 60 min, R3 test 6 h avec coupure, R4 déconnexions,
-   R5 écran éteint).
-4. Puis **M1** : machine à états complète, chronologie observateur, exports
+1. **Jours à venir** : en attente de la décision du promoteur sur
+   l'avancement du **M1 avant lundi** (question posée le 28/12) et sur les
+   modalités d'échange pendant la journée du 4 janvier.
+2. **La veille (3 janvier)** : rappeler la préparation (H10 chargé,
+   powerbank, n° de série noté, dernier APK installé, câble USB).
+3. **Lundi 4 janvier** : exécuter R1 à R5 selon le déroulé de la section
+   « Rendez-vous », avec échanges par messages aux étapes clés (début,
+   coupure de midi, fin de journée) ; PC nécessaire au début et à la fin
+   pour la récupération des fichiers.
+4. **Fin de journée du 4 janvier** : mesures, consignation dans
+   `docs/recette-M0.md`, décision **go/no-go pour M1**.
+5. Puis **M1** : machine à états complète, chronologie observateur, exports
    et marqueurs, import randomisation, alertes SVA.
 
 ## Repères techniques
