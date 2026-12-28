@@ -1,5 +1,9 @@
 # Protocole de recette M0 (T-80) — à exécuter avec le promoteur
 
+**Session planifiée : lundi 4 janvier 2027, journée complète**, tests en
+déambulation (H10 porté). R0 (vérifications statiques) réalisé en avance ;
+R1 à R5 exécutés le jour J selon le déroulé de `docs/ETAT.md`.
+
 **Prérequis materiels** : appareil Android de test, ceinture **Polar H10
 chargée et PORTÉE** par une personne (le contact électrodes est indispensable
 pour produire des R-R et de l'ECG), APK installé. Prévoir :

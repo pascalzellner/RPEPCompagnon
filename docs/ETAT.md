@@ -82,6 +82,26 @@ désormais : aucune référence d'exigence dans les textes visibles, elles
 - Dépendances **M1** restant à ajouter (choix figés T-18) : `vibration`,
   `audioplayers`, `audio_session`, `file_picker` (SAF randomisation).
 
+## Rendez-vous recette M0 planifié
+
+**Lundi 4 janvier 2027, journée complète** (promoteur disponible, tests en
+déambulation avec le H10 porté — conditions proches du terrain, le BLE
+travaillera réellement : pertes et reconnexions naturelles).
+
+Déroulement proposé (à ajuster avec le promoteur le jour J) :
+- **Matin (1 h 30)** : R1 appairage par n° de série → R2 coexistence R-R +
+  ECG pendant 60 min (point décisif plugin `polar` vs wrapper) → R4
+  déconnexions (naturelles en déambulation) → R5 écran éteint.
+- **Journée (6 h)** : R3 acquisition R-R continu en déambulation, coupure
+  provoquée en milieu de journée (arrêt forcé + redémarrage) puis reprise ;
+  le PC peut être éteint pendant ce bloc, échanges par messages.
+- **Fin de journée** : récupération des fichiers (adb pull), mesures,
+  consignation dans `docs/recette-M0.md`, décision go/no-go pour M1.
+
+Préparation côté promoteur avant lundi : H10 **chargé**, téléphone chargé +
+**powerbank** (budget batterie, R3), dernière version de l'APK installée,
+câble USB, noter le **n° de série du H10** (utile pour R1).
+
 ## En cours / bloqué
 
 - **Build APK debug : RÉUSSI** (28/12/2026, 505 s, première compilation Gradle) :
