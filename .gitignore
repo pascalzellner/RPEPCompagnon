@@ -1,0 +1,12 @@
+# Signature Android et secrets — à ne jamais commiter (dépôt public)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+local.properties
+
+# Fichiers système
+.DS_Store
+Thumbs.db
