@@ -71,8 +71,14 @@ action ». Le mettre à jour à chaque étape significative.
 
 ## En cours / bloqué
 
-- Build APK debug : première compilation Gradle (longue), voir journal de
-  session. Installation sur l'appareil connecté ensuite.
+- **Build APK debug : RÉUSSI** (28/12/2026, 505 s, première compilation Gradle) :
+  `build/app/outputs/flutter-apk/app-debug.apk`.
+- **Installation sur l'appareil : BLOQUÉE par une action utilisateur requise**
+  (`INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`, appareil Xiaomi
+  U875TW9D4XKRIVXK / 23078PND5G, Android 16). Action attendue du promoteur :
+  autoriser l'installation via USB sur le téléphone (dialogue à l'écran, ou
+  Options développeur → « Installer via USB » + « Débogage USB (paramètres de
+  sécurité) »), puis redemander l'installation.
 - **Recette MATÉRIEL M0 (T-80) : BLOQUÉE** en attendant un créneau avec le
   H10 **porté** + l'appareil. H10 confirmé disponible par le promoteur ;
   créneaux à convenir (l'appareil n'a pas besoin d'être connecté en
@@ -80,9 +86,9 @@ action ». Le mettre à jour à chaque étape significative.
 
 ## Prochaine action
 
-1. Terminer le build APK + installation sur l'appareil + vérification du
-   lancement (UI, thème, logo).
-2. Commit + push GitHub (code + présente documentation).
+1. **Action promoteur** : autoriser l'installation USB sur le téléphone, puis
+   me redemander l'installation (`adb install -r` de l'APK debug déjà construit).
+2. Vérification du lancement (UI, thème IFREMMONT, logo, écrans).
 3. Avec le promoteur : planifier le créneau de recette M0 (R1 appairage,
    R2 coexistence 60 min, R3 test 6 h avec coupure, R4 déconnexions,
    R5 écran éteint).
