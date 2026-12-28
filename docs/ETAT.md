@@ -73,12 +73,19 @@ action ». Le mettre à jour à chaque étape significative.
 
 - **Build APK debug : RÉUSSI** (28/12/2026, 505 s, première compilation Gradle) :
   `build/app/outputs/flutter-apk/app-debug.apk`.
-- **Installation sur l'appareil : BLOQUÉE par une action utilisateur requise**
-  (`INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`, appareil Xiaomi
-  U875TW9D4XKRIVXK / 23078PND5G, Android 16). Action attendue du promoteur :
-  autoriser l'installation via USB sur le téléphone (dialogue à l'écran, ou
-  Options développeur → « Installer via USB » + « Débogage USB (paramètres de
-  sécurité) »), puis redemander l'installation.
+- **Installation sur l'appareil : contournement en cours (installation
+  manuelle)**. Le `adb install` est refusé par HyperOS
+  (`INSTALL_FAILED_USER_RESTRICTED`) : restriction Xiaomi exigeant SIM +
+  compte Mi pour l'« installation via USB », y compris avec les options
+  développeur activées (constaté le 28/12 sur Xiaomi HyperOS V816,
+  Android 16). **Contournement appliqué** : APK poussé par `adb push` dans
+  `/sdcard/Download/REPEPCompagnon-debug.apk` (le push n'est pas soumis à
+  cette restriction) ; installation manuelle depuis le gestionnaire de
+  fichiers du téléphone (autoriser « sources inconnues » pour l'app Fichiers).
+  **Décision pour la procédure de déploiement (T-08, M3)** : retenir cette
+  méthode manuelle — elle évite tout compte constructeur sur les appareils
+  de dotation (conforme T-14) et ne nécessite pas de SIM. À documenter dans
+  la notice opérateur.
 - **Recette MATÉRIEL M0 (T-80) : BLOQUÉE** en attendant un créneau avec le
   H10 **porté** + l'appareil. H10 confirmé disponible par le promoteur ;
   créneaux à convenir (l'appareil n'a pas besoin d'être connecté en
@@ -86,8 +93,9 @@ action ». Le mettre à jour à chaque étape significative.
 
 ## Prochaine action
 
-1. **Action promoteur** : autoriser l'installation USB sur le téléphone, puis
-   me redemander l'installation (`adb install -r` de l'APK debug déjà construit).
+1. **Action promoteur** : installer l'APK déjà copié sur le téléphone
+   (`/sdcard/Download/REPEPCompagnon-debug.apk`) via le gestionnaire de
+   fichiers, puis me confirmer — je vérifierai le lancement par `adb`.
 2. Vérification du lancement (UI, thème IFREMMONT, logo, écrans).
 3. Avec le promoteur : planifier le créneau de recette M0 (R1 appairage,
    R2 coexistence 60 min, R3 test 6 h avec coupure, R4 déconnexions,
