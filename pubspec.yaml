@@ -1,0 +1,100 @@
+name: repepcompagnon
+description: "REPEP Compagnon — application Android 100 % hors ligne de l'étude clinique REPEP (promoteur : IFREMMONT). Enregistre, guide et exporte ; aucune analyse sur site."
+publish_to: 'none'
+
+# Convention de versionnage vX.Y.Z+build (exigence T-20) :
+# versionName est affichée à l'écran « À propos » et exportée dans app_version
+# du 00_metadata.csv. Toute montée de version est documentée.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # T-16 : gestion d'état Riverpod. Le majeur 2 est épinglé délibérément :
+  # l'API Notifier/NotifierProvider y est stable et maîtrisée par l'équipe
+  # (le majeur 3 change le cycle de vie des providers par défaut).
+  flutter_riverpod: 2.6.1
+
+  # T-17 : BLE. flutter_blue_plus pour le scan/l'appairage, plugin communautaire
+  # `polar` (choix n°1 acté par le promoteur le 28/12/2026) encapsulant le SDK
+  # officiel polar-sdk-android pour les flux R-R et ECG.
+  # Clause de repli documentée : wrapper maison Kotlin si la recette M0 (T-27)
+  # révèle une limite (coexistence R-R + ECG, sélection par numéro de série).
+  flutter_blue_plus: ^2.3.17
+  polar: ^7.10.1
+
+  # T-18 : persistance. drift (SQLite) pour l'état de session, rendu obligatoire
+  # par la reprise après coupure (T-30/T-32).
+  # Versions épinglées compatibles avec Dart 3.10 (Flutter 3.38) : drift 2.36+
+  # exige Dart 3.11, indisponible ici.
+  drift: 2.28.2
+  sqlite3_flutter_libs: ^0.5.30
+
+  # T-18 : dossier externe spécifique à l'app, accessible au PC en USB/MTP (T-59).
+  path_provider: ^2.1.6
+  path: ^1.9.1
+
+  # T-18 : SHA-256 des fichiers à la finalisation (T-65).
+  crypto: ^3.0.8
+
+  # T-04/T-18 : formats de dates, fuseau Europe/Paris forcé.
+  intl: ^0.20.3
+
+  # T-18 : état batterie (alertes et mode économie, T-46).
+  battery_plus: ^7.1.2
+
+  # T-15 : identifiant appareil (modèle + ANDROID_ID tronqué) pour smartphone_id.
+  device_info_plus: ^13.3.0
+
+  # T-20 : versionName de l'app (app_version dans les métadonnées).
+  package_info_plus: ^10.2.2
+  timezone: ^0.11.2
+
+  # Dépendances prévues mais ajoutées en M1 (pour garder le build M0 lean) :
+  # vibration, audioplayers, audio_session (alertes T-11/T-44), file_picker/SAF
+  # (import randomisation.csv T-35). Le choix de ces packages est figé (T-18).
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # Génération du code drift (build_runner) — versions alignées sur drift 2.28.2.
+  build_runner: ^2.7.2
+  drift_dev: 2.28.2
+
+flutter:
+  uses-material-design: true
+
+  # Charte graphique IFREMMONT (§1.1 du plan de travail) : logo du promoteur.
+  assets:
+    - assets/images/
+
+  # Polices IFREMMONT : Barlow et Barlow Condensed, licence SIL Open Font
+  # License (textes OFL fournis dans assets/fonts/). Embarquées dans l'APK :
+  # aucun téléchargement réseau (T-07).
+  fonts:
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/Barlow-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Barlow-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Barlow-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Barlow-Bold.ttf
+          weight: 700
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700

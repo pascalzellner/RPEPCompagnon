@@ -1,0 +1,121 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Permissions Android — LISTE FERMÉE (exigence T-21 du CDC-T).
+      AUCUNE permission INTERNET dans le build release : l'absence de réseau est
+      garantie par construction (T-06). Seuls les manifests de debug/profile
+      (src/debug, src/profile) déclarent INTERNET, uniquement pour l'outillage
+      Flutter (hot reload, VM service) ; ils ne sont JAMAIS inclus dans l'APK
+      release部署 sur les appareils de l'étude. Ce point est vérifié à la recette
+      par inspection du manifest fusionné du build release (voir docs/recette-M0.md).
+    -->
+
+    <!-- BLE sous Android 12+ (API 31+) -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!--
+      Complément requis pour Android 11 et moins (minSdk 26, exigence T-02) :
+      les permissions BLUETOOTH / BLUETOOTH_ADMIN historiques sont indispensables
+      au scan BLE sur API 26-30. Écart documenté par rapport à la liste T-21,
+      à faire valider lors de la revue d'architecture.
+    -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <!-- Localisation uniquement pour le scan BLE sous Android 11 et moins (T-21) -->
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+
+    <!-- Notification permanente du service en avant-plan (Android 13+, T-19) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Service en avant-plan de type connectedDevice (T-19) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <!-- Maintien de l'enregistrement écran éteint (T-28) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      Alarmes exactes pour les chronomètres (Android 12+).
+      SCHEDULE_EXACT_ALARM (et non USE_EXACT_ALARM, réservé aux apps alarme/agenda
+      sur Play Store) : l'autorisation est accordéée par l'utilisateur dans les
+      réglages ; son absence bloque le démarrage de l'enregistrement (T-70).
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Reprise après redémarrage involontaire de l'appareil (T-32) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:label="REPEP Compagnon"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+
+        <!--
+          T-03 : orientation portrait verrouillée et une seule tâche (singleTask).
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Service en avant-plan qui porte la session BLE et garantit
+          l'enregistrement écran éteint / en Doze (T-19, T-28).
+        -->
+        <service
+            android:name=".RepepForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!--
+          Détecte un redémarrage involontaire de l'appareil : pose un drapeau
+          que le code Dart lira au prochain lancement pour journaliser la
+          coupure et proposer la reprise de session (T-32).
+        -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Ne pas supprimer : utilisé par le tool Flutter pour générer GeneratedPluginRegistrant. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <!-- Requis pour interroger les activités traitant du texte (ProcessTextPlugin). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+</manifest>

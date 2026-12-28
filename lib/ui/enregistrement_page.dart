@@ -1,0 +1,196 @@
+/// Écran d'enregistrement de test du M0.
+///
+/// Permet de valider en plaine, avant la machine à états complète (M1) :
+/// - la configuration de la journée (code sujet + n° de série H10) ;
+/// - le démarrage/arrêt de l'acquisition R-R continu (T-25) ;
+/// - le bouton REPOS de test qui bascule l'ECG fenêtré (T-26) ;
+/// - le chrono basé sur l'HORLOGE MURALE (T-40) : il reste exact après une
+///   reprise sur coupure, car il est recalculé à chaque affichage à partir
+///   de l'horodatage de début persisté, jamais à partir de ticks accumulés ;
+/// - la FC lissée des 5 derniers R-R (T-29), « — » si indisponible ;
+/// - les compteurs d'écriture (lignes flushées / en tampon, T-30/T-31).
+///
+/// Les écrans de guidage utilisent l'échelle de texte majorée (T-10 >= 20 sp,
+/// arbitrage documenté plan §1.1) et des cibles tactiles >= 64 dp (T-09).
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../application/providers.dart';
+import '../application/session_acquisition_notifier.dart';
+import '../core/theme/ifremmont_theme.dart';
+import '../core/theme/ifremmont_tokens.dart';
+
+class EnregistrementPage extends ConsumerStatefulWidget {
+  const EnregistrementPage({super.key});
+
+  @override
+  ConsumerState<EnregistrementPage> createState() =>
+      _EnregistrementPageState();
+}
+
+class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
+  final TextEditingController _controleurSujet = TextEditingController();
+  final TextEditingController _controleurSerie = TextEditingController();
+  Timer? _timerAffichage;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rafraîchissement 1 Hz du chrono (T-69 : rafraîchissement UI réduit ;
+    // le chrono est recalculé depuis l'horloge murale, T-40).
+    _timerAffichage = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timerAffichage?.cancel();
+    _controleurSujet.dispose();
+    _controleurSerie.dispose();
+    super.dispose();
+  }
+
+  /// Chrono « heure de début → maintenant », recalculé à chaque affichage
+  /// (T-40). Format HH:MM:SS.
+  String _chrono(DateTime? debut) {
+    if (debut == null) return '00:00:00';
+    final Duration d = DateTime.now().difference(debut);
+    final int h = d.inHours;
+    final int m = d.inMinutes % 60;
+    final int s = d.inSeconds % 60;
+    return '${h.toString().padLeft(2, '0')}:'
+        '${m.toString().padLeft(2, '0')}:'
+        '${s.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SessionAcquisitionState etat = ref.watch(sessionAcquisitionProvider);
+    final TextTheme texteGuidage = IfremmontTheme.guidageTextTheme(context);
+    final SessionAcquisitionNotifier notifier =
+        ref.read(sessionAcquisitionProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Enregistrement (test M0)')),
+      body: ListView(
+        padding: const EdgeInsets.all(IfremmontTokens.space4),
+        children: <Widget>[
+          // --- Configuration de la journée (si pas encore faite) ----------
+          if (etat.session.codeSujet == null) ...<Widget>[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(IfremmontTokens.space4),
+                child: Column(
+                  children: <Widget>[
+                    Text('Configuration de la journée',
+                        style: texteGuidage.titleLarge),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    TextField(
+                      controller: _controleurSujet,
+                      decoration: const InputDecoration(
+                        labelText: 'Code sujet (S01-S24, P01-P04)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    TextField(
+                      controller: _controleurSerie,
+                      decoration: const InputDecoration(
+                        labelText: 'N° de série du H10',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    ElevatedButton(
+                      onPressed: () => notifier.configurerJournee(
+                        codeSujet: _controleurSujet.text.trim().toUpperCase(),
+                        h10NumeroSerie: _controleurSerie.text.trim(),
+                      ),
+                      child: const Text('Configurer la journée'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...<Widget>[
+            // --- Chrono et FC (écran de guidage, T-10) ---------------------
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(IfremmontTokens.space4),
+                child: Column(
+                  children: <Widget>[
+                    Text('Sujet ${etat.session.codeSujet}'
+                        ' · ${etat.session.dateJour}',
+                        style: texteGuidage.bodyMedium),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    Text(
+                      _chrono(etat.debutAcquisition),
+                      style: texteGuidage.displayLarge,
+                    ),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    Text(
+                      etat.fcLissee != null
+                          ? 'FC ${etat.fcLissee} bpm'
+                          : 'FC — bpm',
+                      style: texteGuidage.displayMedium,
+                    ),
+                    Text(
+                      'FC lissée sur les 5 derniers R-R (T-29) ; '
+                      '« — » si moins de 5 battements.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: IfremmontTokens.space3),
+                    Text(
+                      'R-R : ${etat.h10.lignesEcritesRR} lignes · '
+                      'ECG : ${etat.h10.lignesEcritesECG} lignes'
+                      '${etat.ecgActif ? ' · ECG EN COURS (REPOS)' : ''}',
+                      style: texteGuidage.bodyMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: IfremmontTokens.space4),
+
+            // --- Commandes --------------------------------------------------
+            if (!etat.enregistrementActif)
+              ElevatedButton(
+                onPressed: () => notifier.demarrerAcquisition(),
+                child: const Text('Démarrer l\'enregistrement'),
+              )
+            else ...<Widget>[
+              OutlinedButton(
+                onPressed: () => notifier.basculerECG(),
+                child: Text(
+                    etat.ecgActif ? 'Fin REPOS (arrêter ECG)' : 'REPOS (ECG)'),
+              ),
+              const SizedBox(height: IfremmontTokens.space3),
+              ElevatedButton(
+                onPressed: () => notifier.arreterAcquisition(),
+                child: const Text('Arrêter l\'acquisition'),
+              ),
+            ],
+          ],
+
+          if (etat.messageErreur != null) ...<Widget>[
+            const SizedBox(height: IfremmontTokens.space3),
+            Text(
+              etat.messageErreur!,
+              style: const TextStyle(
+                color: IfremmontTokens.alertClair,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
