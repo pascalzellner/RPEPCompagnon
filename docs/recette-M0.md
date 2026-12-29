@@ -58,6 +58,22 @@ des événements opérationnel. Restent à tester : secours manuel avec un
 
 ## R2. Coexistence R-R continu + ECG fenêtré, 60 min (T-27) — point décisif
 
+**Première fenêtre mesurée le 29/12/2026 (18:19:05 → 18:28:42, 9,6 min)** :
+- ECG : **75 263 points à 130,4 points/s** (fréquence nominale ~130 Hz ✅),
+  amplitudes -699 / +1258 µV plausibles, timestamps ms continus.
+- R-R pendant la fenêtre : **0 trou > 2 s** ✅.
+- R-R sur tout l'enregistrement (1 427 battements, ~20 min) : intervalles
+  **583–1 023 ms, moyenne 820 ms, AUCUN > 1 500 ms → aucune perte de
+  battement** ✅.
+- **Artefact identifié** : 55 sauts de timestamps > 2 s hors fenêtre ECG,
+  avec rr_ms toujours normal (~800 ms) → **artefact de reconstruction**
+  (ancrage de chaque paquet BLE à son instant de réception), PAS une perte
+  de données. **Action prévue avant le R3 du 4 janvier** : ancrage unique
+  puis timing relatif capteur (supprime les sauts artificiels, améliore
+  l'alignement a posteriori avec les flux PC).
+- **Critère R2 sur cette fenêtre : REMPLI** (l'ECG ne dégrade pas le R-R).
+  À confirmer sur 2 fenêtres supplémentaires (dont une écran éteint = R5).
+
 - [ ] Démarrer l'acquisition R-R, puis enchaîner plusieurs fenêtres REPOS
       (ECG) sur **60 min au total**.
 - [ ] **Critère** : **zéro perte de paquets R-R attribuable au stream ECG**.
