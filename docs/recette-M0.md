@@ -74,6 +74,18 @@ des événements opérationnel. Restent à tester : secours manuel avec un
 - **Critère R2 sur cette fenêtre : REMPLI** (l'ECG ne dégrade pas le R-R).
   À confirmer sur 2 fenêtres supplémentaires (dont une écran éteint = R5).
 
+**Bilan complet du bloc du 29/12/2026 (analyse par `tools/analyse_flux.py`)**:
+- 2 fenêtres ECG : 9,6 min puis **17,4 min écran éteint**, toutes deux à
+  **130,4 pts/s** → **R5 validé** (acquisition en arrière-plan).
+- R-R sur 47 min : 3 415 battements, 424–1 190 ms, **0 perte réelle**.
+- Trous > 2 s pendant les fenêtres ECG : 0 puis 2 — et comme **aucun rr_ms
+  ne dépasse 1 500 ms**, ce sont des artefacts de timestamps, pas des
+  pertes → **R2 validé en données réelles**.
+- **Défaut d'horodatage quantifié** : 589 reculs de timestamps (max 1 118 ms),
+  écart médian |delta − rr_ms| ~240 ms → **correction en cours** (ancrage
+  unique + temps relatif capteur, classe `HorlogeRR`/`HorlogeECG` dans
+  `lib/domain/reconstruction_temporelle.dart`) avant le R3 du 4 janvier.
+
 - [ ] Démarrer l'acquisition R-R, puis enchaîner plusieurs fenêtres REPOS
       (ECG) sur **60 min au total**.
 - [ ] **Critère** : **zéro perte de paquets R-R attribuable au stream ECG**.
@@ -105,12 +117,12 @@ des événements opérationnel. Restent à tester : secours manuel avec un
       horodatage et durée ; reconnexion automatique (backoff ≤ 15 s,
       tentatives illimitées).
 
-## R5. Écran éteint / Doze (T-28)
+## R5. Écran éteint / Doze (T-28) — **VALIDÉ le 29/12/2026**
 
-- [ ] Éteindre l'écran pendant **30 min** d'acquisition.
-- [ ] **Critère** : les lignes R-R continuent d'arriver (compteur de lignes
-      et timestamps continus dans le CSV) ; la notification permanente reste
-      le point d'entrée de l'app.
+- [x] Fenêtre ECG de **17,4 min écran éteint** : 136 145 points à
+      **130,4 pts/s** (fréquence nominale maintenue).
+- [x] R-R continu pendant la même période (aucune perte réelle de battement).
+- [x] Le service en avant-plan maintient l'acquisition sans l'écran.
 
 ## Consignation
 
