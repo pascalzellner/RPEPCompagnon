@@ -147,18 +147,26 @@ câble USB, noter le **n° de série du H10** (utile pour R1).
 
 ## Prochaine action
 
-1. **En cours (29/12/2026)** : bloc de tests avec le H10 réel — R1 validé ;
-   **R2 (coexistence R-R + ECG 60 min) en cours**, avec R5 (écran éteint)
-   combiné et R4 (déconnexion/reconnexion) en fin de bloc. Surveillance des
-   CSV par `adb` depuis le PC.
+1. **Bilan du bloc du 29/12/2026 (session terminée le soir)** : R1 ✅,
+   R2 ✅ (données réelles), R5 ✅ (17,4 min écran éteint) ; **R4 non fait**
+   (l'utilisateur a arrêté avant de le valider). Acquisition arrêtée
+   proprement à 19:02:32 — **3 661 lignes R-R préservées** sur le téléphone
+   (`REPEP/2026-12-29/P01_2026-12-29/03_h10/`). APK avec correctif chrono
+   poussé dans Téléchargements, **pas encore installé**. **Correctif
+   horodatage (ancrage unique + temps relatif capteur, classes
+   `HorlogeRR`/`HorlogeECG`) : À IMPLÉMENTER avant lundi** — c'est le
+   prochain chantier technique.
 2. **Décision du promoteur (28/12/2026)** : **M1 en attente** jusqu'à la
    recette ; ne pas avancer sur le M1 d'ici là.
 3. **La veille (3 janvier)** : rappeler la préparation (H10 chargé,
    powerbank, n° de série noté — désormais pré-rempli dans l'app —, dernier
    APK installé, câble USB).
-4. **Lundi 4 janvier** : R3 (6 h en déambulation avec coupure et reprise) ;
-   R1/R2/R4/R5 déjà faits le 29/12 si le bloc du 29 est terminé. Guidage par
-   messages via l'app Vibe sur le téléphone ; PC au début et à la fin.
+4. **Lundi 4 janvier (reprise convenu le 29/12 au soir)** : installer l'APK
+   à jour (correctifs chrono + horodatage), courte vérification de
+   monotonicité des timestamps avec `tools/analyse_flux.py`, **R4**
+   (déconnexion 30 s puis reconnexion), puis **R3** (6 h en déambulation
+   avec coupure et reprise). Guidage par messages via l'app Vibe sur le
+   téléphone ; PC au début et à la fin.
 5. **Fin de recette** : mesures, consignation dans `docs/recette-M0.md`,
    décision **go/no-go pour M1**.
 6. Puis **M1** : machine à états complète, chronologie observateur, exports
