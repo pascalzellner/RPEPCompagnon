@@ -90,10 +90,13 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
           const SizedBox(height: IfremmontTokens.space4),
 
           // --- Appairage (T-22) -------------------------------------------
-          ElevatedButton(
-            onPressed: () =>
-                ref.read(sessionAcquisitionProvider.notifier).scanner(),
-            child: const Text('Rechercher les H10'),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () =>
+                  ref.read(sessionAcquisitionProvider.notifier).scanner(),
+              child: const Text('Rechercher les H10'),
+            ),
           ),
           // Retour visuel PENDANT le scan (leçon du 29/12 : un scan muet
           // fait croire à un échec alors que la détection est en cours).
@@ -126,11 +129,14 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
             ),
           ),
           const SizedBox(height: IfremmontTokens.space2),
-          OutlinedButton(
-            onPressed: () => ref
-                .read(sessionAcquisitionProvider.notifier)
-                .connecter(_controleurSerie.text.trim()),
-            child: const Text('Connecter par n° de série'),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => ref
+                  .read(sessionAcquisitionProvider.notifier)
+                  .connecter(_controleurSerie.text.trim()),
+              child: const Text('Connecter par n° de série'),
+            ),
           ),
 
           if (etat.messageErreur != null) ...<Widget>[

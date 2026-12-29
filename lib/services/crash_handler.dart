@@ -17,18 +17,33 @@ abstract final class CrashHandler {
   static Directory? _dossier;
 
   /// À appeler une fois au démarrage, avec le dossier REPEP du jour.
+  ///
+  /// Leçon du 29/12/2026 : un handler qui « avale » les erreurs masque les
+  /// bugs de rendu (une carte invisible sans aucun message). En DEBUG, on
+  /// écrit le fichier de crash (T-33) PUIS on chaîne au gestionnaire Flutter
+  /// par défaut pour que l'erreur reste VISIBLE (écran rouge). En RELEASE,
+  /// on journalise et on laisse l'app continuer.
   static void initialiser(Directory dossier) {
     _dossier = dossier;
+    final FlutterExceptionHandler? handlerPrecedent = FlutterError.onError;
+
     // Erreurs du framework Flutter (build, layout…).
     FlutterError.onError = (FlutterErrorDetails details) {
       _ecrire('${details.exceptionAsString()}\n${details.stack}');
-      // On conserve le comportement par défaut (affichage en debug).
-      FlutterError.presentError(details);
+      if (kDebugMode) {
+        // Visibilité développeur : on délègue à l'ancien gestionnaire
+        // (affichage de l'erreur), après avoir journalisé.
+        (handlerPrecedent ?? FlutterError.dumpErrorToConsole)(details);
+      } else {
+        FlutterError.presentError(details);
+      }
     };
     // Erreurs asynchrones non capturées (futures, streams).
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
       _ecrire('$error\n$stack');
-      return true; // erreur traitée : on ne relance pas.
+      // Debug : return false → le système affiche l'erreur. Release : true →
+      // erreur traitée (journalisée), l'app continue (T-33).
+      return !kDebugMode;
     };
   }
 

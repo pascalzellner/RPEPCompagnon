@@ -134,18 +134,21 @@ class AccueilPage extends ConsumerWidget {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: IfremmontTokens.space3),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final bool reprise = await ref
-                            .read(sessionAcquisitionProvider.notifier)
-                            .reprendreSession(coupureDetectee: true);
-                        if (reprise && context.mounted) {
-                          Navigator.of(context).push(MaterialPageRoute<void>(
-                            builder: (_) => const EnregistrementPage(),
-                          ));
-                        }
-                      },
-                      child: const Text('Reprendre la journée'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final bool reprise = await ref
+                              .read(sessionAcquisitionProvider.notifier)
+                              .reprendreSession(coupureDetectee: true);
+                          if (reprise && context.mounted) {
+                            Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const EnregistrementPage(),
+                            ));
+                          }
+                        },
+                        child: const Text('Reprendre la journée'),
+                      ),
                     ),
                   ],
                 ),
@@ -154,18 +157,24 @@ class AccueilPage extends ConsumerWidget {
           ],
 
           const SizedBox(height: IfremmontTokens.space6),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const EtatH10Page(),
-            )),
-            child: const Text('Ouvrir l\'état H10'),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const EtatH10Page(),
+              )),
+              child: const Text('Ouvrir l\'état H10'),
+            ),
           ),
           const SizedBox(height: IfremmontTokens.space3),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const EnregistrementPage(),
-            )),
-            child: const Text('Enregistrement (test M0)'),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const EnregistrementPage(),
+              )),
+              child: const Text('Enregistrement (test M0)'),
+            ),
           ),
         ],
       ),

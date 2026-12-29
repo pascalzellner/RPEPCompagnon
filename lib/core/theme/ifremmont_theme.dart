@@ -109,7 +109,12 @@ abstract final class IfremmontTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: summit,
           foregroundColor: onSummit,
-          minimumSize: const Size(double.infinity, IfremmontTokens.cibleTactileMin),
+          // Leçon du 29/12/2026 : NE JAMAIS mettre Size(double.infinity, …)
+          // ici — un bouton dans un ListTile.trailing ou une Row hériterait
+          // d'une largeur infinie et casserait le rendu (« Trailing widget
+          // consumes the entire tile width »). La pleine largeur se demande
+          // explicitement à chaque site avec SizedBox(width: double.infinity).
+          minimumSize: const Size(64, IfremmontTokens.cibleTactileMin),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(IfremmontTokens.radiusMd),
           ),
@@ -125,7 +130,12 @@ abstract final class IfremmontTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: summitInk,
-          minimumSize: const Size(double.infinity, IfremmontTokens.cibleTactileMin),
+          // Leçon du 29/12/2026 : NE JAMAIS mettre Size(double.infinity, …)
+          // ici — un bouton dans un ListTile.trailing ou une Row hériterait
+          // d'une largeur infinie et casserait le rendu (« Trailing widget
+          // consumes the entire tile width »). La pleine largeur se demande
+          // explicitement à chaque site avec SizedBox(width: double.infinity).
+          minimumSize: const Size(64, IfremmontTokens.cibleTactileMin),
           side: BorderSide(color: summitInk, width: 2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(IfremmontTokens.radiusMd),

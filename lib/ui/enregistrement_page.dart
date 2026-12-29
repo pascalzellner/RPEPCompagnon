@@ -106,12 +106,15 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
                       ),
                     ),
                     const SizedBox(height: IfremmontTokens.space3),
-                    ElevatedButton(
-                      onPressed: () => notifier.configurerJournee(
-                        codeSujet: _controleurSujet.text.trim().toUpperCase(),
-                        h10NumeroSerie: _controleurSerie.text.trim(),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => notifier.configurerJournee(
+                          codeSujet: _controleurSujet.text.trim().toUpperCase(),
+                          h10NumeroSerie: _controleurSerie.text.trim(),
+                        ),
+                        child: const Text('Configurer la journée'),
                       ),
-                      child: const Text('Configurer la journée'),
                     ),
                   ],
                 ),
@@ -161,20 +164,29 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
 
             // --- Commandes --------------------------------------------------
             if (!etat.enregistrementActif)
-              ElevatedButton(
-                onPressed: () => notifier.demarrerAcquisition(),
-                child: const Text('Démarrer l\'enregistrement'),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => notifier.demarrerAcquisition(),
+                  child: const Text('Démarrer l\'enregistrement'),
+                ),
               )
             else ...<Widget>[
-              OutlinedButton(
-                onPressed: () => notifier.basculerECG(),
-                child: Text(
-                    etat.ecgActif ? 'Fin REPOS (arrêter ECG)' : 'REPOS (ECG)'),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => notifier.basculerECG(),
+                  child: Text(
+                      etat.ecgActif ? 'Fin REPOS (arrêter ECG)' : 'REPOS (ECG)'),
+                ),
               ),
               const SizedBox(height: IfremmontTokens.space3),
-              ElevatedButton(
-                onPressed: () => notifier.arreterAcquisition(),
-                child: const Text('Arrêter l\'acquisition'),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => notifier.arreterAcquisition(),
+                  child: const Text('Arrêter l\'acquisition'),
+                ),
               ),
             ],
           ],

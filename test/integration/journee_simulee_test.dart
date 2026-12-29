@@ -179,6 +179,11 @@ void main() {
     // La phase persistée reste « acquisitionRR ».
     container1.dispose();
     source1.disposer();
+    // Temporisation de robustesse : le flush déclenché par onDispose est
+    // asynchrone ; on attend qu'il se termine avant de rouvrir le MÊME
+    // fichier (sinon course entre les deux handles sous Windows → test
+    // instable, constaté le 29/12/2026).
+    await Future<void>.delayed(const Duration(milliseconds: 150));
     expect((await store.lire())!.phase, PhaseSession.acquisitionRR);
 
     // --- « Seconde vie » : reprise -----------------------------------------
@@ -203,7 +208,7 @@ void main() {
       reason: 'État restauré à l\'identique (T-78)',
     );
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     await notifier2.arreterAcquisition();
     container2.dispose();
     source2.disposer();
