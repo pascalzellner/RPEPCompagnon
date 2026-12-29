@@ -53,6 +53,13 @@ class SessionAcquisitionState {
   final bool ecgActif;
   final DateTime? debutAcquisition;
 
+  /// Durée figée de la dernière acquisition, en ms (0 si jamais démarrée).
+  ///
+  /// Bug corrigé le 29/12/2026 : après « Arrêter l'acquisition », le chrono
+  /// continuait de tourner car l'UI le recalculait depuis `debutAcquisition`
+  /// sans tenir compte de l'arrêt. Désormais l'UI fige la durée à l'arrêt.
+  final int dureeArretMs;
+
   /// Derniers événements du journal, plus récent en premier (max 30).
   final List<String> journalRecent;
 
@@ -68,6 +75,7 @@ class SessionAcquisitionState {
     this.enregistrementActif = false,
     this.ecgActif = false,
     this.debutAcquisition,
+    this.dureeArretMs = 0,
     this.journalRecent = const <String>[],
     this.messageErreur,
     this.repriseDisponible = false,
@@ -82,6 +90,7 @@ class SessionAcquisitionState {
     bool? enregistrementActif,
     bool? ecgActif,
     DateTime? debutAcquisition,
+    int? dureeArretMs,
     List<String>? journalRecent,
     String? messageErreur,
     bool? repriseDisponible,
@@ -95,6 +104,7 @@ class SessionAcquisitionState {
       enregistrementActif: enregistrementActif ?? this.enregistrementActif,
       ecgActif: ecgActif ?? this.ecgActif,
       debutAcquisition: debutAcquisition ?? this.debutAcquisition,
+      dureeArretMs: dureeArretMs ?? this.dureeArretMs,
       journalRecent: journalRecent ?? this.journalRecent,
       messageErreur: messageErreur ?? this.messageErreur,
       repriseDisponible: repriseDisponible ?? this.repriseDisponible,
@@ -314,6 +324,7 @@ class SessionAcquisitionNotifier
         session: nouvelleSession,
         enregistrementActif: true,
         debutAcquisition: debut,
+        dureeArretMs: 0, // nouveau départ : on réinitialise la durée figée
         messageErreur: null,
       );
       await _persister();
@@ -332,10 +343,17 @@ class SessionAcquisitionNotifier
     _writerRR = null;
     _writerECG = null;
     await ServiceAndroid.arreterService();
+    // On fige la durée écoulée AVANT de passer en état « arrêté » (correctif
+    // du chrono qui continuait de tourner après l'arrêt, 29/12/2026).
+    final DateTime? debut = state.debutAcquisition;
+    final int dureeMs = debut != null
+        ? DateTime.now().difference(debut).inMilliseconds
+        : state.dureeArretMs;
     state = state.copyWith(
       session: state.session.copyWith(phase: PhaseSession.configuree),
       enregistrementActif: false,
       ecgActif: false,
+      dureeArretMs: dureeMs,
     );
     await _persister();
   }

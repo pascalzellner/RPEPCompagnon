@@ -122,7 +122,10 @@ câble USB, noter le **n° de série du H10** (utile pour R1).
   scan muet (filtre withKeywords + absence de retour live → scan sans
   filtre, détections en direct, repli SDK Polar) ; carte H10 invisible
   (largeur infinie des boutons dans ListTile.trailing + CrashHandler
-  silencieux → thème corrigé, erreurs de nouveau visibles en debug).
+  silencieux → thème corrigé, erreurs de nouveau visibles en debug) ;
+  **chrono continuant après « Arrêter »** (durée désormais figée à l'arrêt,
+  `dureeArretMs` + helper `DureeFormat` ; vérifié sur le terrain que
+  l'arrêt réel fonctionnait : fichier stable à 3 661 lignes).
 - **R0 (vérifications statiques de la recette M0) : FAIT** — build release
   OK ; `aapt dump permissions` sur l'APK release : **aucune permission
   INTERNET** (T-06 ✅) ; `sdkVersion 26` / `targetSdkVersion 34` (T-02 ✅) ;

@@ -23,6 +23,7 @@ import '../application/providers.dart';
 import '../application/session_acquisition_notifier.dart';
 import '../core/theme/ifremmont_theme.dart';
 import '../core/theme/ifremmont_tokens.dart';
+import '../domain/duree.dart';
 
 class EnregistrementPage extends ConsumerStatefulWidget {
   const EnregistrementPage({super.key});
@@ -75,17 +76,20 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
     super.dispose();
   }
 
-  /// Chrono « heure de début → maintenant », recalculé à chaque affichage
-  /// (T-40). Format HH:MM:SS.
-  String _chrono(DateTime? debut) {
-    if (debut == null) return '00:00:00';
-    final Duration d = DateTime.now().difference(debut);
-    final int h = d.inHours;
-    final int m = d.inMinutes % 60;
-    final int s = d.inSeconds % 60;
-    return '${h.toString().padLeft(2, '0')}:'
-        '${m.toString().padLeft(2, '0')}:'
-        '${s.toString().padLeft(2, '0')}';
+  /// Texte du chrono :
+  /// - pendant l'acquisition : durée recalculée depuis l'horloge murale
+  ///   (T-40), exacte même après une reprise ;
+  /// - après arrêt : durée FIGÉE enregistrée à l'arrêt (correctif du 29/12/2026,
+  ///   le chrono continuait auparavant de tourner après « Arrêter »).
+  String _texteChrono(SessionAcquisitionState etat) {
+    if (etat.enregistrementActif && etat.debutAcquisition != null) {
+      return DureeFormat.formatChrono(
+          DateTime.now().difference(etat.debutAcquisition!));
+    }
+    if (etat.dureeArretMs > 0) {
+      return '${DureeFormat.formatChronoMs(etat.dureeArretMs)} (arrêté)';
+    }
+    return '00:00:00';
   }
 
   @override
@@ -157,7 +161,7 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
                         style: texteGuidage.bodyMedium),
                     const SizedBox(height: IfremmontTokens.space3),
                     Text(
-                      _chrono(etat.debutAcquisition),
+                      _texteChrono(etat),
                       style: texteGuidage.displayLarge,
                     ),
                     const SizedBox(height: IfremmontTokens.space3),
