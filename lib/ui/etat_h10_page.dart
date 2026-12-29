@@ -139,6 +139,16 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
             ),
           ),
 
+          const SizedBox(height: IfremmontTokens.space2),
+          // Aide opérateur (leçon du 29/12/2026) : la validation de
+          // l'appairage SYSTEME est un point bloquant si elle est manquée.
+          const Text(
+            'Premier appairage : si Android affiche « Associer à Polar H10… », '
+            'toucher « Associer » SANS cocher l\'accès aux contacts. '
+            'Sans validation, la connexion expire (~15 s) et se relance en boucle.',
+            style: TextStyle(fontSize: 13),
+          ),
+
           if (etat.messageErreur != null) ...<Widget>[
             const SizedBox(height: IfremmontTokens.space3),
             Text(

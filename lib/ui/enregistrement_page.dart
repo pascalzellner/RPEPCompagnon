@@ -45,6 +45,26 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
     _timerAffichage = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
+    // Suggestion promoteur (29/12/2026) : pré-remplir le n° de série avec
+    // celui du capteur CONNECTÉ ou détecté au scan, plutôt que de le saisir
+    // à la main (le numéro gravé sur le capteur est illisible).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prefillSerie());
+  }
+
+  /// Pré-remplit le champ n° de série depuis l'état courant (capteur
+  /// connecté, session existante, ou premier appareil détecté au scan).
+  /// Ne remplace jamais une saisie utilisateur déjà présente.
+  void _prefillSerie() {
+    if (!mounted) return;
+    final SessionAcquisitionState etat = ref.read(sessionAcquisitionProvider);
+    final String? serie = etat.h10.numeroSerie ??
+        etat.session.h10NumeroSerie ??
+        (etat.appareilsTrouves.isNotEmpty
+            ? etat.appareilsTrouves.first.numeroSerie
+            : null);
+    if (serie != null && serie.isNotEmpty && _controleurSerie.text.isEmpty) {
+      _controleurSerie.text = serie;
+    }
   }
 
   @override
@@ -104,6 +124,11 @@ class _EnregistrementPageState extends ConsumerState<EnregistrementPage> {
                         labelText: 'N° de série du H10',
                         border: OutlineInputBorder(),
                       ),
+                    ),
+                    const SizedBox(height: IfremmontTokens.space2),
+                    const Text(
+                      'Pré-rempli avec le capteur connecté ou détecté — modifiable.',
+                      style: TextStyle(fontSize: 13),
                     ),
                     const SizedBox(height: IfremmontTokens.space3),
                     SizedBox(

@@ -35,8 +35,23 @@ Les fichiers sont récupérés ensuite (USB/MTP ou `adb pull`).
 
 ## R1. Appairage par numéro de série (T-22)
 
+**Partiellement validé le 29/12/2026** (Xiaomi HyperOS, Android 16, H10 série
+**6B39C52E**) : scan avec détection en direct, n° de série récupéré
+automatiquement, connexion **stable après validation de l'appairage**, journal
+des événements opérationnel. Restent à tester : secours manuel avec un
+**mauvais** n° (message d'erreur explicite).
+
 - [ ] Configurer la journée avec le **vrai n° de série** du H10 ; lancer le
       scan : le H10 doit être détecté (« Polar H10 … ») et connectable.
+- [ ] **Validation de l'appairage système — point bloquant découvert le
+      29/12/2026, à documenter dans la notice opérateur (M3)** : au premier
+      appairage, Android affiche « Associer à Polar H10 … ? ». Toucher
+      **« Associer » SANS cocher** « Autoriser l'accès à vos contacts et à
+      l'historique de vos appels » (option système inutile : la permission
+      CONTACTS est interdite par T-21). **Sans cette validation, la
+      connexion expire (~15 s, status=8) puis se relance en boucle** —
+      symptôme observé puis résolu le 29/12. Une aide à l'écran rappelle
+      désormais cette consigne (écran État H10).
 - [ ] Secours manuel : saisir un **mauvais** n° → message d'erreur explicite ;
       saisir le bon → connexion.
 - [ ] L'événement de connexion est horodaté dans le journal (écran État H10).

@@ -106,8 +106,23 @@ Préparation côté promoteur avant lundi : H10 **chargé**, téléphone chargé
 **powerbank** (budget batterie, R3), dernière version de l'APK installée,
 câble USB, noter le **n° de série du H10** (utile pour R1).
 
-## État des chantiers (28/12/2026)
+## État des chantiers (28-29/12/2026)
 
+- **R1 + acquisition R-R réel : VALIDÉS le 29/12/2026** (Xiaomi Android 16,
+  H10 série **6B39C52E**) : appairage système validé (« Associer » sans
+  cocher les contacts), connexion stable, acquisition R-R continu avec
+  **vraies données** (148 lignes en ~2 min, RR 812-859 ms ≈ 74 bpm,
+  timestamps ms Europe/Paris, flush 5 s opérationnel). Fichier :
+  `REPEP/2026-12-29/P01_2026-12-29/03_h10/P01_2026-12-29_rr.csv`.
+- **Améliorations issues du terrain (29/12)** : pré-remplissage automatique
+  du n° de série dans la configuration (capteur connecté/détecté) ; aide à
+  l'écran pour la validation de l'appairage système ; consigne documentée
+  dans `docs/recette-M0.md` (R1) et à reprendre dans la notice opérateur (M3).
+- **Bugs corrigés le 29/12** (tests de non-régression ajoutés, T-84) :
+  scan muet (filtre withKeywords + absence de retour live → scan sans
+  filtre, détections en direct, repli SDK Polar) ; carte H10 invisible
+  (largeur infinie des boutons dans ListTile.trailing + CrashHandler
+  silencieux → thème corrigé, erreurs de nouveau visibles en debug).
 - **R0 (vérifications statiques de la recette M0) : FAIT** — build release
   OK ; `aapt dump permissions` sur l'APK release : **aucune permission
   INTERNET** (T-06 ✅) ; `sdkVersion 26` / `targetSdkVersion 34` (T-02 ✅) ;
@@ -129,19 +144,21 @@ câble USB, noter le **n° de série du H10** (utile pour R1).
 
 ## Prochaine action
 
-1. **Décisions du promoteur (28/12/2026)** : **M1 en attente** jusqu'à la
-   recette du 4 janvier (ne pas avancer sur le M1 d'ici là) ; lundi =
-   1 h 30 téléphone connecté au PC, puis guidage par messages via
-   **l'app Vibe sur le téléphone** pendant la déambulation.
-2. **La veille (3 janvier)** : rappeler la préparation (H10 chargé,
-   powerbank, n° de série noté, dernier APK installé, câble USB).
-3. **Lundi 4 janvier** : exécuter R1 à R5 selon le déroulé de la section
-   « Rendez-vous », avec échanges par messages aux étapes clés (début,
-   coupure de midi, fin de journée) ; PC nécessaire au début et à la fin
-   pour la récupération des fichiers.
-4. **Fin de journée du 4 janvier** : mesures, consignation dans
-   `docs/recette-M0.md`, décision **go/no-go pour M1**.
-5. Puis **M1** : machine à états complète, chronologie observateur, exports
+1. **En cours (29/12/2026)** : bloc de tests avec le H10 réel — R1 validé ;
+   **R2 (coexistence R-R + ECG 60 min) en cours**, avec R5 (écran éteint)
+   combiné et R4 (déconnexion/reconnexion) en fin de bloc. Surveillance des
+   CSV par `adb` depuis le PC.
+2. **Décision du promoteur (28/12/2026)** : **M1 en attente** jusqu'à la
+   recette ; ne pas avancer sur le M1 d'ici là.
+3. **La veille (3 janvier)** : rappeler la préparation (H10 chargé,
+   powerbank, n° de série noté — désormais pré-rempli dans l'app —, dernier
+   APK installé, câble USB).
+4. **Lundi 4 janvier** : R3 (6 h en déambulation avec coupure et reprise) ;
+   R1/R2/R4/R5 déjà faits le 29/12 si le bloc du 29 est terminé. Guidage par
+   messages via l'app Vibe sur le téléphone ; PC au début et à la fin.
+5. **Fin de recette** : mesures, consignation dans `docs/recette-M0.md`,
+   décision **go/no-go pour M1**.
+6. Puis **M1** : machine à états complète, chronologie observateur, exports
    et marqueurs, import randomisation, alertes SVA.
 
 ## Repères techniques
