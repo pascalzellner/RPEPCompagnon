@@ -95,6 +95,15 @@ class _EtatH10PageState extends ConsumerState<EtatH10Page> {
                 ref.read(sessionAcquisitionProvider.notifier).scanner(),
             child: const Text('Rechercher les H10'),
           ),
+          // Retour visuel PENDANT le scan (leçon du 29/12 : un scan muet
+          // fait croire à un échec alors que la détection est en cours).
+          if (h10.connexion == EtatConnexionH10.scanEnCours) ...<Widget>[
+            const SizedBox(height: IfremmontTokens.space3),
+            const LinearProgressIndicator(),
+            const SizedBox(height: IfremmontTokens.space2),
+            Text('Scan en cours… ${etat.appareilsTrouves.length} appareil(s) trouvé(s)',
+                style: texteGuidage.bodyMedium),
+          ],
           const SizedBox(height: IfremmontTokens.space3),
           ...etat.appareilsTrouves.map((H10Appareil a) => Card(
                 child: ListTile(

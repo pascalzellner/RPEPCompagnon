@@ -67,16 +67,17 @@ class SimulatedH10Source implements H10Source {
   @override
   Future<List<H10Appareil>> scanner({
     Duration duree = const Duration(seconds: 10),
+    void Function(H10Appareil)? onTrouve,
   }) async {
     // Simule un scan de 200 ms quel que soit `duree` (tests rapides).
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    return <H10Appareil>[
-      H10Appareil(
-        numeroSerie: numeroSerie,
-        nomAdvertise: 'Polar H10 $numeroSerie',
-        rssi: -50,
-      ),
-    ];
+    final H10Appareil appareil = H10Appareil(
+      numeroSerie: numeroSerie,
+      nomAdvertise: 'Polar H10 $numeroSerie',
+      rssi: -50,
+    );
+    onTrouve?.call(appareil);
+    return <H10Appareil>[appareil];
   }
 
   @override

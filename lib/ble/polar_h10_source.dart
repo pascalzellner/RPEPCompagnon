@@ -75,43 +75,78 @@ class PolarH10Source implements H10Source {
   bool? _dernierContact;
 
   // --- Scan (T-22) --------------------------------------------------------
+  //
+  // Leçon du 29/12/2026 (test sur HyperOS) : le filtre matériel `withKeywords`
+  // et l'attente silencieuse de fin de scan donnaient un écran muet alors que
+  // le H10 était bien détectable par d'autres apps. On scanne donc SANS filtre
+  // matériel (filtrage « polar » fait en Dart sur le nom), on remonte chaque
+  // détection immédiatement via [onTrouve], et on replie sur la recherche
+  // native du SDK Polar si le scan fbp ne trouve rien.
 
   @override
   Future<List<H10Appareil>> scanner({
-    Duration duree = const Duration(seconds: 10),
+    Duration duree = const Duration(seconds: 8),
+    void Function(H10Appareil)? onTrouve,
   }) async {
     final Map<String, H10Appareil> trouves = <String, H10Appareil>{};
+
+    void ajouter(H10Appareil a) {
+      if (trouves.containsKey(a.numeroSerie)) return;
+      trouves[a.numeroSerie] = a;
+      onTrouve?.call(a);
+    }
+
+    // Méthode 1 : flutter_blue_plus, sans filtre matériel.
     final StreamSubscription<List<ScanResult>> sub =
         FlutterBluePlus.scanResults.listen((List<ScanResult> resultats) {
       for (final ScanResult r in resultats) {
         final String nom = r.device.advName.isNotEmpty
             ? r.device.advName
             : r.device.platformName;
-        // Le nom advertisé du H10 : « Polar H10 <numeroDeSerie> ».
-        final RegExp re = RegExp(r'Polar H10\s+([0-9A-Za-z]+)');
-        final Match? m = re.firstMatch(nom);
-        if (m != null) {
-          final String serie = m.group(1)!;
-          trouves[serie] = H10Appareil(
-            numeroSerie: serie,
-            nomAdvertise: nom,
-            rssi: r.rssi,
-          );
-        }
+        if (!nom.toLowerCase().contains('polar')) continue;
+        // Nom advertisé du H10 : « Polar H10 <numeroDeSerie> ». À défaut de
+        // série lisible dans le nom, on utilise l'identifiant BLE (MAC) comme
+        // identifiant de secours.
+        final Match? m = RegExp(r'Polar H10\s*([0-9A-Za-z]+)', caseSensitive: false)
+            .firstMatch(nom);
+        final String serie = m != null ? m.group(1)! : r.device.remoteId.toString();
+        ajouter(H10Appareil(
+          numeroSerie: serie,
+          nomAdvertise: nom,
+          rssi: r.rssi,
+        ));
       }
     });
 
-    await FlutterBluePlus.startScan(
-      withKeywords: const <String>['Polar'],
-      timeout: duree,
-      // T-21 : neverForLocation — on ne demande pas la localisation fine sur
-      // Android 12+ ; sur Android ≤ 11 la permission location est déclarée
-      // dans le manifest (maxSdkVersion 30).
-      androidUsesFineLocation: false,
-    );
-    await Future<void>.delayed(duree);
-    await FlutterBluePlus.stopScan();
-    await sub.cancel();
+    try {
+      await FlutterBluePlus.startScan(
+        timeout: duree,
+        // T-21 : neverForLocation — pas de localisation fine sur Android 12+.
+        androidUsesFineLocation: false,
+      );
+      // Petite marge après le timeout pour laisser arriver les derniers
+      // résultats avant l'arrêt.
+      await Future<void>.delayed(duree + const Duration(milliseconds: 500));
+      await FlutterBluePlus.stopScan();
+    } finally {
+      await sub.cancel();
+    }
+
+    // Méthode 2 (repli) : recherche native du SDK Polar, réputée fiable avec
+    // le H10. Elle fournit directement le « device id » = n° de série.
+    if (trouves.isEmpty) {
+      final StreamSubscription<PolarDeviceInfo> subPolar =
+          _polar.searchForDevice().listen((PolarDeviceInfo info) {
+        ajouter(H10Appareil(
+          numeroSerie: info.deviceId,
+          nomAdvertise: info.name,
+          rssi: info.rssi,
+        ));
+      });
+      await Future<void>.delayed(duree);
+      await subPolar.cancel();
+    }
+
     return trouves.values.toList();
   }
 

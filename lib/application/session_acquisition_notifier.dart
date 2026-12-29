@@ -229,19 +229,26 @@ class SessionAcquisitionNotifier
   Future<void> scanner() async {
     state = state.copyWith(
       h10: state.h10.copyWith(connexion: EtatConnexionH10.scanEnCours),
+      appareilsTrouves: <H10Appareil>[],
       messageErreur: null,
     );
     try {
-      final List<H10Appareil> appareils = await _source.scanner();
+      // Chaque détection met à jour l'état IMMÉDIATEMENT (affichage en direct
+      // pendant le scan) : l'utilisateur voit le H10 apparaître au lieu
+      // d'attendre silencieusement la fin du scan.
+      final List<H10Appareil> appareils = await _source.scanner(
+        onTrouve: (H10Appareil a) {
+          state = state.copyWith(
+            appareilsTrouves: <H10Appareil>[...state.appareilsTrouves, a],
+          );
+        },
+      );
       state = state.copyWith(
         appareilsTrouves: appareils,
-        h10: state.h10.copyWith(
-          connexion: appareils.isEmpty
-              ? EtatConnexionH10.deconnecte
-              : state.h10.connexion,
-        ),
-        messageErreur:
-            appareils.isEmpty ? 'Aucun H10 détecté pendant le scan.' : null,
+        h10: state.h10.copyWith(connexion: EtatConnexionH10.deconnecte),
+        messageErreur: appareils.isEmpty
+            ? 'Aucun H10 détecté. Vérifiez que la ceinture est portée (elle se réveille au contact) et non connectée à un autre appareil.'
+            : null,
       );
     } catch (e) {
       state = state.copyWith(

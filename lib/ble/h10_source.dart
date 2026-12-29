@@ -29,8 +29,13 @@ abstract interface class H10Source {
 
   /// Scan BLE à la recherche des H10 visibles (T-22). Retourne la liste des
   /// appareils détectés avec leur numéro de série.
+  ///
+  /// [onTrouve] est appelé À CHaque nouvelle détection, pour permettre un
+  /// affichage en direct pendant le scan (retour utilisateur immédiat :
+  /// un scan muet pendant 20 s fait croire à un échec).
   Future<List<H10Appareil>> scanner({
-    Duration duree = const Duration(seconds: 10),
+    Duration duree = const Duration(seconds: 8),
+    void Function(H10Appareil)? onTrouve,
   });
 
   /// Connexion au H10 dont le numéro de série est [numeroSerie] (T-22).
